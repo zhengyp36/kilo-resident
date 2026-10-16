@@ -34,6 +34,12 @@ export interface BotConfig {
   /** Feishu chat to route approvals to before the human has messaged (proactive). */
   notifyChat?: string
   /**
+   * Default model for this bot's Feishu messages ("providerID/modelID"). Applied to the next
+   * inbound prompt (and /new sessions); once consumed, the session remembers it. When omitted,
+   * the session's own model (server default) applies.
+   */
+  model?: string
+  /**
    * Auto-rotate the bot's pinned session when a Feishu-bound session's context crosses the
    * threshold: start a fresh session, re-pin the bot to it, and carry queued messages over so
    * the Feishu chat stays continuous. Only applies to the Feishu-bound session of this bot.

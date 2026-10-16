@@ -358,7 +358,7 @@ export class Bridge {
       }
       const sessionId = await this.resolveSession(bot.name, bot.directory, bot.session)
       const feishu = new FeishuBot(creds, (m) => this.onInbound(bot.name, m))
-      const rt: Runtime = { name: bot.name, directory: bot.directory, sessionId, feishu, busy: false, chats: new Map() }
+      const rt: Runtime = { name: bot.name, directory: bot.directory, sessionId, feishu, busy: false, chats: new Map(), pendingModel: this.botModel(bot.name) }
       this.runtimes.set(sessionId, rt)
       this.byBot.set(bot.name, rt)
       this.markWatched(sessionId, bot.directory)
@@ -454,6 +454,15 @@ export class Bridge {
 
   private model(): Model {
     return { providerID: this.cfg.model.providerID, modelID: this.cfg.model.modelID }
+  }
+
+  /** A bot's configured default model ("providerID/modelID"), parsed; undefined when unset/invalid. */
+  private botModel(botName: string): Model | undefined {
+    const spec = this.cfg.bots.find((b) => b.name === botName)?.model
+    if (!spec) return undefined
+    const m = parseModel(spec)
+    if (!m) warn("bridge", `bot ${botName}: ignoring unparseable model "${spec}" (expected providerID/modelID)`)
+    return m
   }
 
   private async resolveSession(botName: string, directory: string, pinned?: string): Promise<string> {
@@ -728,8 +737,8 @@ export class Bridge {
             await reply("当前正忙，等这轮结束再切")
             break
           }
-          // Feishu /new only: default the fresh session to the first whitelisted model.
-          const model = buildModelList(this.cfg.models)[0]
+          // Feishu /new only: default the fresh session to the bot's model, else the first whitelisted model.
+          const model = this.botModel(rt.name) ?? buildModelList(this.cfg.models)[0]
           rt.pendingModel = model
           const id = await createSession(this.client, rt.directory, "resident")
           const old = this.switchSession(rt, id)

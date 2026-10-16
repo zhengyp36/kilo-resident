@@ -23,6 +23,7 @@
       "name": "KILO-DOCTOR",
       "directory": "/home/zhengyp/codex/withdrawal-reactions",
       "session": "",
+      "model": "deepseek/deepseek-v4-pro",
       "autoHandoff": {
         "thresholdK": 120,
         "timeoutSec": 120,
